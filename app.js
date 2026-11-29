@@ -16,6 +16,15 @@ const {
     searchCalculators
 } = require('./data/calculatorsData');
 
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+});
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -470,10 +479,10 @@ app.get('/category/:catId', (req, res) => {
 });
 
 // Static Pages
-app.get('/about', (req, res) => res.render('about', { title: 'About Us — Financial Hub', isHomePage: false, description: 'About Financial Hub free financial calculators', schema: generateSchema('About Us', 'About Financial Hub', '/about', false) }));
-app.get('/contact', (req, res) => res.render('contact', { title: 'Contact Us — Financial Hub', isHomePage: false, description: 'Contact Financial Hub team', schema: generateSchema('Contact Us', 'Contact Financial Hub', '/contact', false) }));
-app.get('/privacy-policy', (req, res) => res.render('privacy', { title: 'Privacy Policy — Financial Hub', isHomePage: false, description: 'Privacy Policy of Financial Hub', schema: generateSchema('Privacy Policy', 'Privacy Policy', '/privacy-policy', false) }));
-app.get('/disclaimer', (req, res) => res.render('disclaimer', { title: 'Disclaimer — Financial Hub', isHomePage: false, description: 'Disclaimer of Financial Hub', schema: generateSchema('Disclaimer', 'Disclaimer', '/disclaimer', false) }));
+app.get('/about', (req, res) => res.render('about', { title: 'About Us | FinancialHub', isHomePage: false, canonicalPath: '/about', description: 'About FinancialHub — India\'s free client-side financial calculator platform.', schema: generateSchema('About Us', 'About FinancialHub', '/about', false) }));
+app.get('/contact', (req, res) => res.render('contact', { title: 'Contact Us | FinancialHub', isHomePage: false, canonicalPath: '/contact', description: 'Contact the FinancialHub team for support or feedback.', schema: generateSchema('Contact Us', 'Contact FinancialHub', '/contact', false) }));
+app.get('/privacy-policy', (req, res) => res.render('privacy', { title: 'Privacy Policy | FinancialHub', isHomePage: false, canonicalPath: '/privacy-policy', description: 'Privacy Policy of FinancialHub — 100% client-side privacy.', schema: generateSchema('Privacy Policy', 'Privacy Policy', '/privacy-policy', false) }));
+app.get('/disclaimer', (req, res) => res.render('disclaimer', { title: 'Disclaimer | FinancialHub', isHomePage: false, canonicalPath: '/disclaimer', description: 'Financial calculation disclaimer for FinancialHub.', schema: generateSchema('Disclaimer', 'Disclaimer', '/disclaimer', false) }));
 
 // ============================================================
 // DYNAMIC ROUTER FOR ALL 300+ CALCULATORS
@@ -489,7 +498,12 @@ app.get('/:slug', (req, res, next) => {
     const customTemplatePath = path.join(__dirname, 'views', `${normalizedTemplateName}.ejs`);
     const customExists = fs.existsSync(customTemplatePath);
 
-    const calcObj = getCalculatorBySlug(slug) || {
+    const foundCalc = getCalculatorBySlug(slug);
+    if (!foundCalc && !customExists) {
+        return next();
+    }
+
+    const calcObj = foundCalc || {
         id: slug,
         slug: slug,
         title: slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') + ' Calculator',
@@ -513,8 +527,11 @@ app.get('/:slug', (req, res, next) => {
     };
 
     const catObj = categories.find(c => c.id === calcObj.category);
-    const title = `Free ${calcObj.title} (FY 2026-27): Calculate Returns, Tax & Schedule | FinancialHub`;
-    const desc = `Calculate your ${calcObj.title.toLowerCase()} accurately with our free online tool. Includes interactive compounding charts, year-by-year amortization schedule, formula breakdown, and instant PDF/Excel export (FY 2026-27).`;
+    const baseTitle = calcObj.title;
+    const title = baseTitle.length <= 36
+        ? `${baseTitle} (2026) | FinancialHub`
+        : `${baseTitle} | FinancialHub`;
+    const desc = `Calculate your ${calcObj.title.toLowerCase()} accurately with our free online tool. Interactive charts, year-by-year schedule, formula breakdown, and PDF/Excel export.`;
     const relatedCalcs = getCalculatorsByCategory(calcObj.category).filter(c => c.slug !== slug).slice(0, 6);
 
     const defaultFaqs = [
@@ -555,9 +572,15 @@ app.get('/:slug', (req, res, next) => {
     }
 });
 
-// 404 Fallback
+// 404 Fallback — True HTTP 404 (no soft 404)
 app.use((req, res) => {
-    res.status(404).redirect('/');
+    res.status(404).render('404', {
+        title: '404 Page Not Found | FinancialHub',
+        isHomePage: false,
+        canonicalPath: req.path,
+        description: 'The requested financial calculator or page could not be found.',
+        noindex: true
+    });
 });
 
 // Start Server

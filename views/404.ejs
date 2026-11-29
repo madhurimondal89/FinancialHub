@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+
+<div class="container py-5 my-5 text-center" style="max-width: 680px;">
+    <div class="form-card p-5">
+        <div class="mb-3" style="font-size: 3.5rem; font-weight: 800; color: var(--gold);">404</div>
+        <h1 class="h2 fw-bold mb-3">Page or Calculator Not Found</h1>
+        <p class="text-muted mb-4">
+            The financial calculator or page you are looking for does not exist or may have been moved.
+            Explore our 330+ free financial calculators below.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+            <a href="/" class="btn btn-custom">Back to Homepage</a>
+            <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" onclick="openSpotlightSearch()">
+                Search 330+ Calculators
+            </button>
+        </div>
+
+        <hr class="my-4" style="border-color: var(--border-subtle);">
+
+        <p class="small text-muted fw-semibold mb-3">Popular Financial Calculators</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="/sip-calculator" class="quick-link-pill">SIP Calculator</a>
+            <a href="/emi-calculator" class="quick-link-pill">Home Loan EMI</a>
+            <a href="/income-tax-calculator" class="quick-link-pill">Income Tax (FY 26-27)</a>
+            <a href="/gst-calculator" class="quick-link-pill">GST Calculator</a>
+            <a href="/fd-calculator" class="quick-link-pill">FD Calculator</a>
+            <a href="/ppf-calculator" class="quick-link-pill">PPF Calculator</a>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
