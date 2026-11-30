@@ -18,10 +18,21 @@ const {
 
 app.disable('x-powered-by');
 app.use((req, res, next) => {
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://*.adtrafficquality.google; " +
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; " +
+        "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; " +
+        "img-src 'self' data: blob: https:; " +
+        "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://*.adtrafficquality.google; " +
+        "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://*.adtrafficquality.google; " +
+        "object-src 'none'; base-uri 'self'; upgrade-insecure-requests;"
+    );
     next();
 });
 
@@ -439,8 +450,8 @@ app.get('/api/ping-indexnow', (req, res) => {
 
 // Home
 app.get('/', (req, res) => {
-    const title = 'Financial Hub — 300+ Free Financial Calculators | SIP, Loan EMI, Tax, FD, Retirement';
-    const desc = 'India\'s largest suite of 300+ free financial calculators: Mutual Fund SIP, Home Loan EMI, New Tax Regime FY 2026-27, FD/RD, PPF, FIRE retirement, and corporate finance.';
+    const title = '300+ Free Financial Calculators India | FinancialHub';
+    const desc = 'Free online financial calculators for India: Mutual Fund SIP, Home Loan EMI, Income Tax FY 2026-27, FD, PPF & FIRE. 100% private.';
     
     const allCalculators = getAllCalculators();
     const categoriesWithCounts = getCategories();
