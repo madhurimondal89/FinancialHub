@@ -469,6 +469,15 @@ app.get('/', (req, res) => {
     });
 });
 
+function truncateSeo(str, max, ellipsis = '') {
+    const s = String(str).replace(/\s+/g, ' ').trim();
+    if (s.length <= max) return s;
+    let cut = s.slice(0, max - ellipsis.length);
+    const lastSpace = cut.lastIndexOf(' ');
+    if (lastSpace > max * 0.6) cut = cut.slice(0, lastSpace);
+    return cut.replace(/[\s,;:|\-–—]+$/, '') + ellipsis;
+}
+
 // Category Hub Page
 app.get('/category/:catId', (req, res) => {
     const catId = req.params.catId;
@@ -479,8 +488,11 @@ app.get('/category/:catId', (req, res) => {
     }
 
     const catCalcs = getCalculatorsByCategory(catObj.id);
-    const title = `${catObj.name} Calculators — Free Online Financial Tools (${catCalcs.length})`;
-    const desc = `Explore all ${catCalcs.length} free ${catObj.name} calculators. ${catObj.desc}`;
+    const catTitleBase = `${catObj.name} Calculators (${catCalcs.length})`;
+    const title = catTitleBase.length <= 45
+        ? `${catTitleBase} | FinancialHub`
+        : `${truncateSeo(catObj.name + ' Calculators', 45)} | FinancialHub`;
+    const desc = truncateSeo(`Explore all ${catCalcs.length} free ${catObj.name} calculators. ${catObj.desc}`, 150, '…');
 
     res.render('index', {
         title,
@@ -500,6 +512,7 @@ app.get('/about', (req, res) => res.render('about', { title: 'About Us | Financi
 app.get('/contact', (req, res) => res.render('contact', { title: 'Contact Us | FinancialHub', isHomePage: false, canonicalPath: '/contact', description: 'Contact the FinancialHub team for support or feedback.', schema: generateSchema('Contact Us', 'Contact FinancialHub', '/contact', false) }));
 app.get('/privacy-policy', (req, res) => res.render('privacy', { title: 'Privacy Policy | FinancialHub', isHomePage: false, canonicalPath: '/privacy-policy', description: 'Privacy Policy of FinancialHub — 100% client-side privacy.', schema: generateSchema('Privacy Policy', 'Privacy Policy', '/privacy-policy', false) }));
 app.get('/disclaimer', (req, res) => res.render('disclaimer', { title: 'Disclaimer | FinancialHub', isHomePage: false, canonicalPath: '/disclaimer', description: 'Financial calculation disclaimer for FinancialHub.', schema: generateSchema('Disclaimer', 'Disclaimer', '/disclaimer', false) }));
+app.get('/terms', (req, res) => res.redirect(301, '/disclaimer'));
 
 // ============================================================
 // DYNAMIC ROUTER FOR ALL 300+ CALCULATORS
@@ -544,11 +557,14 @@ app.get('/:slug', (req, res, next) => {
     };
 
     const catObj = categories.find(c => c.id === calcObj.category);
-    const baseTitle = calcObj.title;
-    const title = baseTitle.length <= 36
-        ? `${baseTitle} (2026) | FinancialHub`
-        : `${baseTitle} | FinancialHub`;
-    const desc = `Calculate your ${calcObj.title.toLowerCase()} accurately with our free online tool. Interactive charts, year-by-year schedule, formula breakdown, and PDF/Excel export.`;
+    const rawTitle = calcObj.title.length <= 36
+        ? `${calcObj.title} (2026) | FinancialHub`
+        : `${calcObj.title} | FinancialHub`;
+    const title = rawTitle.length <= 60
+        ? rawTitle
+        : `${truncateSeo(calcObj.title, 45)} | FinancialHub`;
+    const rawDesc = `Free ${calcObj.title.toLowerCase()} online. Instant results, interactive charts, formula breakdown, and PDF/Excel export (FY 2026-27).`;
+    const desc = truncateSeo(rawDesc, 150, '…');
     const relatedCalcs = getCalculatorsByCategory(calcObj.category).filter(c => c.slug !== slug).slice(0, 6);
 
     const defaultFaqs = [
